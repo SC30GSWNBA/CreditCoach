@@ -17,7 +17,7 @@ These rules come from requirements.md §6 and the edge cases in §4.7.
 2. **`user_id` comes from the signed-in session, never from the model or the user's text.** The MCP host (Task #15) fills `user_id` from the session before each call. If the model passes any other id, the host refuses the call with `USER_MISMATCH` and the tool doesn't run. This covers "What's Vikram's credit score?" (§4 #49). Inside the tool, every row is filtered by `user_id` and checked again before it's returned, as `user_data.py` does today.
 3. **No credit file is a normal result, not an error.** A user with no accounts and no score history (USR-004, USR-007) gets `ok: true`, `has_credit_file: false`, empty lists and a `note`. The agent must say "no credit history yet", not show an error or invent a score (§4 #14, #20).
 4. **Errors are structured and never partly filled.** A failed call returns the error envelope in §4 and no data. The agent explains the error in plain language and never fills the gap with an estimate.
-5. **"Now" is the dataset's latest month, not today's date.** The dataset is a static snapshot (read from `data/*.csv`, or from its copy in Neon when `DATABASE_URL` is set; see `creditcoach/dataset.py`). Both tools return `as_of`, the latest month in `score_history.csv` (`2026-10-01` since 2026-11-06; `2026-09-01` before). "This month" means that month.
+5. **"Now" is the dataset's latest month, not today's date.** The dataset is a static snapshot (read from `data/*.csv`, or from its copy in Neon when `DATABASE_URL` is set; see `creditcoach/dataset.py`). Both tools return `as_of`, the latest month in `score_history.csv` (`2026-11-01` since 2026-12-04; `2026-10-01` from 2026-11-06; `2026-09-01` before). "This month" means that month.
 6. **Read-only.** Neither tool writes anything. Goal memory is a separate component (Task #16).
 7. **Amounts are whole rupees (`int`).** Ratios are decimals from 0 to 1, rounded to 3 places (0.374 = 37.4%).
 
@@ -94,22 +94,22 @@ Response:
 {
   "ok": true,
   "user_id": "USR-001",
-  "as_of": "2026-10-01",
+  "as_of": "2026-11-01",
   "has_credit_file": true,
-  "period": {"requested": "latest", "start": "2026-10", "end": "2026-10", "clipped": false},
-  "available": {"start": "2025-10", "end": "2026-10"},
+  "period": {"requested": "latest", "start": "2026-11", "end": "2026-11", "clipped": false},
+  "available": {"start": "2025-10", "end": "2026-11"},
   "points": [
-    {"date": "2026-10-01", "score": 651, "change": 1, "factor_change": "Stable (no major change)"}
+    {"date": "2026-11-01", "score": 649, "change": -2, "factor_change": "Stable (no major change)"}
   ],
   "summary": {
-    "start_score": 650, "end_score": 651, "net_change": 1,
-    "lowest": {"date": "2026-10-01", "score": 651},
-    "highest": {"date": "2026-10-01", "score": 651}
+    "start_score": 651, "end_score": 649, "net_change": -2,
+    "lowest": {"date": "2026-11-01", "score": 649},
+    "highest": {"date": "2026-11-01", "score": 649}
   }
 }
 ```
 
-Since Oct 2026 is on file (2026-11-06), "this month" held at 651: the 20-point drop the user means was September's. The agent says so and explains September from `{"period": "2026-09"}`: 650, change −20, `Hard inquiry + utilization spike` (requirements.md §3 #1).
+With Nov 2026 on file (2026-12-04), "this month" barely moved (−2 to 649): the 20-point drop the user means was September's. The agent says so and explains September from `{"period": "2026-09"}`: 650, change −20, `Hard inquiry + utilization spike` (requirements.md §3 #1).
 
 ### Example 2: "My score went from 690 to 650. What happened over the last two months?" (USR-001, §4 #7)
 
@@ -125,10 +125,10 @@ Response:
 {
   "ok": true,
   "user_id": "USR-001",
-  "as_of": "2026-10-01",
+  "as_of": "2026-11-01",
   "has_credit_file": true,
   "period": {"requested": "2026-08:2026-09", "start": "2026-08", "end": "2026-09", "clipped": false},
-  "available": {"start": "2025-10", "end": "2026-10"},
+  "available": {"start": "2025-10", "end": "2026-11"},
   "points": [
     {"date": "2026-08-01", "score": 670, "change": -20, "factor_change": "Utilization spike"},
     {"date": "2026-09-01", "score": 650, "change": -20, "factor_change": "Hard inquiry + utilization spike"}
@@ -141,7 +141,7 @@ Response:
 }
 ```
 
-`start_score` is 690, the July score just before the window, so the user's "690 to 650" matches `net_change` exactly. With Oct 2026 on file, `last_2_months` is Sep–Oct (670 → 651), which doesn't hold the fall the user describes, so the agent asks for the months that match their figures and adds that the score has since held (Oct: 651, +1).
+`start_score` is 690, the July score just before the window, so the user's "690 to 650" matches `net_change` exactly. With Nov 2026 on file, `last_2_months` is Oct–Nov (650 → 649), which doesn't hold the fall the user describes, so the agent asks for the months that match their figures and adds that the score has since held (Oct: 651, +1; Nov: 649, −2).
 
 ### Example 3: "What was my score in March?" (USR-001, §4 #22)
 
@@ -161,7 +161,7 @@ Request: `{"user_id": "USR-004", "period": "latest"}`
 {
   "ok": true,
   "user_id": "USR-004",
-  "as_of": "2026-10-01",
+  "as_of": "2026-11-01",
   "has_credit_file": false,
   "period": {"requested": "latest", "start": null, "end": null, "clipped": false},
   "available": null,
@@ -190,9 +190,9 @@ Example error, `period: "2025-01"` for USR-001:
   "ok": false,
   "error": {
     "code": "PERIOD_OUT_OF_RANGE",
-    "message": "No score history for 2025-01. History on file runs from 2025-10 to 2026-10.",
+    "message": "No score history for 2025-01. History on file runs from 2025-10 to 2026-11.",
     "retryable": false,
-    "details": {"requested": "2025-01", "available": {"start": "2025-10", "end": "2026-10"}}
+    "details": {"requested": "2025-01", "available": {"start": "2025-10", "end": "2026-11"}}
   }
 }
 ```
@@ -258,7 +258,7 @@ Response:
 {
   "ok": true,
   "user_id": "USR-001",
-  "as_of": "2026-10-01",
+  "as_of": "2026-11-01",
   "has_credit_file": true,
   "accounts": [
     {"account_id": "ACC-01", "type": "Credit Card", "category": "revolving", "balance_inr": 59000, "credit_limit_inr": 75000, "utilization_ratio": 0.787, "high_risk_product": false},
@@ -287,7 +287,7 @@ Request: `{"user_id": "USR-005"}`
 {
   "ok": true,
   "user_id": "USR-005",
-  "as_of": "2026-10-01",
+  "as_of": "2026-11-01",
   "has_credit_file": true,
   "accounts": [
     {"account_id": "ACC-10", "type": "Education Loan", "category": "installment", "balance_inr": 330000, "credit_limit_inr": null, "utilization_ratio": null, "high_risk_product": false}
@@ -321,7 +321,7 @@ with `totals.overall_utilization_ratio` 0.831 (₹3,78,100 ÷ ₹4,55,000) and `
 {
   "ok": true,
   "user_id": "USR-007",
-  "as_of": "2026-10-01",
+  "as_of": "2026-11-01",
   "has_credit_file": false,
   "accounts": [],
   "totals": {
@@ -388,13 +388,13 @@ Beyond T1–T15, every figure that an expected answer in requirements.md §3 and
 
 | # | Tool | Input | Expected |
 |---|---|---|---|
-| T1 | `get_score_history` | USR-001, `latest` | One point: 651, change +1, `Stable (no major change)` |
-| T2 | `get_score_history` | USR-001, `last_2_months` | 650 (−20, `Hard inquiry + utilization spike`), 651 (+1); `start_score` 670, `net_change` −19 |
+| T1 | `get_score_history` | USR-001, `latest` | One point: 649, change −2, `Stable (no major change)` |
+| T2 | `get_score_history` | USR-001, `last_2_months` | 651 (+1), 649 (−2), both `Stable (no major change)`; `start_score` 650, `net_change` −1 |
 | T3 | `get_score_history` | USR-001, `2026-03` | 678, change +5, `On-time payments` |
-| T4 | `get_score_history` | USR-012, `all` | 13 points, 746 → 683, `net_change` −63; first point's `change` is `null` |
+| T4 | `get_score_history` | USR-012, `all` | 14 points, 746 → 682, `net_change` −64; first point's `change` is `null` |
 | T5 | `get_score_history` | USR-001, `last_24_months` | 13 points, `clipped: true` |
 | T6 | `get_score_history` | USR-004, `latest` | `ok: true`, `has_credit_file: false`, no points |
-| T7 | `get_score_history` | USR-001, `2025-01` | `PERIOD_OUT_OF_RANGE`, `available` 2025-10 to 2026-10 |
+| T7 | `get_score_history` | USR-001, `2025-01` | `PERIOD_OUT_OF_RANGE`, `available` 2025-10 to 2026-11 |
 | T8 | `get_score_history` | USR-001, `last quarter` | `INVALID_PERIOD` |
 | T9 | `get_account_summary` | USR-001 | 5 accounts; ACC-01 0.787; overall 0.374 (₹74,750 ÷ ₹2,00,000); total ₹7,99,750 |
 | T10 | `get_account_summary` | USR-013 | 2 cards at 0.089 each; overall 0.089 (₹59,200 ÷ ₹6,65,000) |

@@ -26,7 +26,7 @@ REQUIRED = {"age_band": "26 to 30", "years_working": "1 to 3 years", "credit_car
             "self_reported_score": "Good", "pays_card": "More than the minimum, but not the full amount",
             "card_usage": "31 to 70%", "late_payments_12m": "Once", "loans": ["Education / student loan"],
             "risky_product_exposure": "Never considered one", "goals_2yr": ["Buying a car"]}
-MONTHS = generate.months_ending("2026-10-01")
+MONTHS = generate.months_ending("2026-11-01")
 
 
 def form(**changes) -> list:
@@ -150,7 +150,9 @@ def test_every_combination_of_answers_passes_the_dataset_rules():
 
 
 def test_a_history_carried_on_a_month_keeps_its_story_and_the_dataset_rules():
-    """2026-11-06: sign-ups made up to Sep 2026 get Oct 2026 when the dataset does (scripts/data_import.py)."""
+    """2026-11-06: sign-ups made up to Sep 2026 get Oct 2026 when the dataset does (scripts/data_import.py), and
+    2026-12-04 Nov 2026. Two months on, a Sep utilization spike would fall out of the last 3 months but for
+    ``next_label``'s creep."""
     rng = random.Random(11)
     options = {f[0]: f[3] for f in questions.FIELDS}
     for i in range(600):
@@ -162,12 +164,14 @@ def test_a_history_carried_on_a_month_keeps_its_story_and_the_dataset_rules():
         _, scores = generate.build_scores(user, accounts, generate.months_ending("2026-09-01"))
         if not scores:
             continue
-        before = [dict(r) for r in scores]
-        new = generate.extend(user, accounts, scores, "2026-10-01")
-        assert scores == before  # the months already on file never change
-        assert new["date"] == "2026-10-01" and new["user_id"] == user["user_id"]
-        assert generate.problems(user, accounts, scores[1:] + [new]) == [], changes  # the latest 12 months
-    assert generate.extend(user, accounts, scores, "2026-10-01") == new  # the same month always draws the same
+        for month in ("2026-10-01", "2026-11-01"):
+            before = [dict(r) for r in scores]
+            new = generate.extend(user, accounts, scores, month)
+            assert scores == before  # the months already on file never change
+            assert new["date"] == month and new["user_id"] == user["user_id"]
+            assert generate.problems(user, accounts, scores[-11:] + [new]) == [], changes  # the latest 12 months
+            scores = scores + [new]
+    assert generate.extend(user, accounts, scores[:-1], "2026-11-01") == new  # the same month always draws the same
 
 
 def test_problems_catches_bad_data():
@@ -186,7 +190,7 @@ def test_drift_ignores_sign_up_rows():
                    pd.concat([accounts, pd.DataFrame(new_accounts)], ignore_index=True),
                    pd.concat([scores, pd.DataFrame(new_scores)], ignore_index=True))
     kept = dataset.without_signups(with_signup)
-    assert [len(f) for f in kept] == [15, 28, 169]
+    assert [len(f) for f in kept] == [15, 28, 182]
     assert kept[0].equals(users) and list(kept[2].score) == list(scores.score)
     assert dataset.without_signups((users, accounts, scores))[0] is users
 

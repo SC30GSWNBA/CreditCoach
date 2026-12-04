@@ -8,7 +8,7 @@ the typical −60 to −110 impact) first. With the question alone, that passage
 ``probes`` turns the question and the signed-in user's data into at most ``MAX_PROBES`` extra searches:
 
     A month named in the question     that month's factor ("Late payment (30+ days)")
-    A question about the score moving the factors behind the last two falls, when no month is named
+    A question about the score moving the factors behind the last two falls with a cause, when no month is named
     A question about paying down debt a carried card balance ("interest on a credit card balance")
     Anything else                     nothing, so most questions retrieve exactly as before
 
@@ -75,7 +75,8 @@ def probes(question: str, history: list[dict], accounts: list[dict]) -> list[str
             if any(month == m and (y is None or y == year) for m, y in months):
                 out += factors(p["factor_change"])
     elif MOVEMENT.search(question):
-        for p, change in [m for m in moves if m[1] < 0][-2:][::-1]:
+        # a "Stable" dip of a point or two explains nothing (USR-012, 2026-12-04: Oct and Nov hid Sep's spike)
+        for p, change in [m for m in moves if m[1] < 0 and factors(m[0]["factor_change"])][-2:][::-1]:
             out += factors(p["factor_change"])
     carried = any("card" in a["type"].lower() and a["balance_inr"] > 0 for a in accounts)
     if carried and DEBT.search(question) and not PRODUCT.search(question):

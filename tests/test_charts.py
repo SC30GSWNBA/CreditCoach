@@ -58,7 +58,7 @@ def test_story_figure_shares_one_month_axis_and_dims_other_reasons():
     fig = C.story_figure(history("USR-001"), highlight="Utilization spike")
     floor, line, bars = fig.data
     assert line.yaxis in (None, "y") and bars.yaxis == "y2" and fig.layout.hoversubplots == "axis"
-    assert len(bars.x) == 12                              # Nov 2025 to Oct 2026: every month has its change
+    assert len(bars.x) == 12                              # Dec 2025 to Nov 2026: every month has its change
     lit = [o for o in bars.marker.opacity if o == 1]
     assert len(lit) == 1                                  # only Aug 2026 is a plain "Utilization spike"
     assert any(s.y0 == C.STRONG_SCORE for s in fig.layout.shapes)
@@ -66,7 +66,7 @@ def test_story_figure_shares_one_month_axis_and_dims_other_reasons():
 
 def test_snapshot_shows_the_tools_figures():
     html = C.snapshot_html(history("USR-001"), get_account_summary("USR-001"), "Buying a car")
-    for text in ("651", "99 points below 750", "-11", "37.4%", "Above 30%", "₹7,99,750", "3 cards · 2 loans",
+    for text in ("649", "101 points below 750", "-19", "37.4%", "Above 30%", "₹7,99,750", "3 cards · 2 loans",
                  "Buying a car"):
         assert text in html
 
@@ -96,7 +96,7 @@ def test_instant_loan_app_is_flagged_high_risk():
 
 def test_month_question_and_choices():
     choices = C.month_choices(history("USR-011", 3))
-    assert choices[0] == ("Oct 2026: 692 (0)", "2026-10-01") and choices[1] == ("Sep 2026: 692 (+1)", "2026-09-01")
+    assert choices[0] == ("Nov 2026: 688 (-4)", "2026-11-01") and choices[1] == ("Oct 2026: 692 (0)", "2026-10-01")
     assert C.month_question("2026-08-01") == "Why did my score change in Aug 2026?"
 
 
@@ -107,7 +107,7 @@ def test_page_uses_only_the_signed_in_users_data(monkeypatch):
     monkeypatch.setattr(main, "get_account_summary", lambda u: seen.append(u) or real_accounts(u))
     out = main.load_credit(12, request(11))
     assert set(seen) == {"USR-011"}
-    assert out[0]["visible"] is True and "692" in out[4]
+    assert out[0]["visible"] is True and "688" in out[4]
 
 
 def test_no_credit_file_shows_the_empty_state():

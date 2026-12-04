@@ -7,7 +7,7 @@ row for row. A running app keeps the data it loaded at start-up; restart it to p
 
 People who signed up in the app (``creditcoach.signup``) exist only in Neon. Their rows are kept: they are set aside,
 the CSVs are loaded, and they are put back after the CSVs' rows, in the order they signed up. If the CSVs now end in
-a later month than a sign-up's history (Oct 2026 was added on 2026-11-06), that history is carried on to it, one
+a later month than a sign-up's history (Oct 2026 was added on 2026-11-06, Nov 2026 on 2026-12-04), that history is carried on to it, one
 month at a time, by the same story it was generated with (``generate.extend``). The comparison with the CSVs leaves
 sign-ups out.
 

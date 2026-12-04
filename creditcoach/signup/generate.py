@@ -16,7 +16,7 @@ step 2's validation rules to one new user; ``store`` refuses to save data that f
 Example:
     >>> u = user_row("USR-016", answers)
     >>> accounts = build_accounts(u, lambda: "ACC-29")
-    >>> scenario, scores = build_scores(u, accounts, months_ending("2026-10-01"))
+    >>> scenario, scores = build_scores(u, accounts, months_ending("2026-11-01"))
     >>> problems(u, accounts, scores)
     []
 """
@@ -219,21 +219,23 @@ def build_scores(u: dict, accounts: list[dict], months: list[str]) -> tuple[str,
 def next_label(u: dict, accounts: list[dict], rows: list[dict]) -> str:
     """The factor label for the month after ``rows``: the person's story carried on, as step 2 carries the dataset
     users' (``scripts/synthetic/step2_accounts_scores.py``). A high card stays high, since nothing in the data pays
-    it down; late payments stay in the past."""
+    it down, and creeps up a little when the last 3 months would otherwise not show it (step 2's rule: above 30%
+    utilization, a utilization change in the last 3 months); late payments stay in the past."""
     name, _ = story(u, accounts)
     i = len(rows) - 1  # months since the baseline so far: 11 for a 12-month history
     if name.startswith("Loan-only"):
         return "On-time payments" if i % 3 == 0 else "Stable (no major change)"
     if name.startswith(("High utilization", "Utilization spike")):
-        return "Stable (no major change)"
+        recent = " ".join(r["primary_factor_change"] for r in rows[-2:]).lower()
+        return "Stable (no major change)" if "utilization" in recent else "Utilization increase"
     if u["self_reported_score"] == "Excellent":  # near the top of the scale, scores mostly hold
         return "Stable (no major change)" if i % 2 else "On-time payments"
     return "On-time payments"
 
 
 def extend(u: dict, accounts: list[dict], rows: list[dict], month: str) -> dict:
-    """One more month for an existing history (2026-11-06: the sign-ups' Oct 2026, when the dataset gained it). Its
-    change is drawn from its own seed, so the months before it stay exactly as they were.
+    """One more month for an existing history (the sign-ups' Oct 2026 on 2026-11-06 and Nov 2026 on 2026-12-04, as
+    the dataset gained them). Its change is drawn from its own seed, so the months before it stay exactly as they were.
 
     Args:
         u: The person's ``dataset_users`` row.
