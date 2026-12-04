@@ -66,7 +66,7 @@ def test_data_that_could_not_be_read_is_low():
 def test_a_failed_call_that_later_succeeded_is_not_a_problem():
     calls = [call("get_score_history", error("INVALID_PERIOD", "bad period")),
              call("get_score_history", get_score_history("USR-001", "latest"))]
-    assert confidence.assess(answer("Your score is 650.", calls=calls)).percent == 90
+    assert confidence.assess(answer("Your score is 649.", calls=calls)).percent == 90
 
 
 def test_the_more_of_an_answers_figures_are_untraced_the_lower_it_scores():
