@@ -148,9 +148,23 @@ def _langfuse_get(path: str, **query) -> dict:
             time.sleep(min(wait, RETRY_SECONDS))
 
 
+def _ms(o: dict) -> float | None:
+    """An observation's duration in ms: ``endTime`` less ``startTime``, or ``latency`` (seconds) if Langfuse sends it.
+
+    By 2026-12-05 the v2 API sent ``latency`` only in the ``metrics`` field group, which these reads don't ask for,
+    so every step under "Where the time goes" read 0 s. The start and end times are in ``core``."""
+    if o.get("latency") is not None:
+        return float(o["latency"]) * 1000
+    try:
+        start, end = (datetime.fromisoformat(str(o[k]).replace("Z", "+00:00")) for k in ("startTime", "endTime"))
+    except (KeyError, TypeError, ValueError):
+        return None
+    return (end - start).total_seconds() * 1000
+
+
 def _from_observation(o: dict) -> dict:
     """A Langfuse observation in the local file's span shape (trace_id, span_id, parent_id, name, start, ms, status,
-    env, attributes); Langfuse gives the duration as ``latency`` in seconds."""
+    env, attributes); the duration comes from ``_ms``."""
     attrs = {k.removeprefix("attributes."): v for k, v in (o.get("metadata") or {}).items()
              if k.startswith("attributes.")}
     if o.get("name") == "creditcoach.answer" and o.get("output") is not None:
@@ -158,7 +172,7 @@ def _from_observation(o: dict) -> dict:
         attrs["langfuse.trace.output"] = out if isinstance(out, str) else json.dumps(out, ensure_ascii=False)
     return {"trace_id": o.get("traceId"), "span_id": o.get("id"), "parent_id": o.get("parentObservationId"),
             "name": o.get("name", ""), "start": o.get("startTime", ""),
-            "ms": float(o["latency"]) * 1000 if o.get("latency") is not None else None,
+            "ms": _ms(o),
             "status": "ERROR" if o.get("level") == "ERROR" else "OK", "env": o.get("environment") or "default",
             "attributes": attrs}
 

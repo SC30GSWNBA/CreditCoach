@@ -540,6 +540,19 @@ def test_langfuse_observations_give_the_same_cost_and_speed_as_the_local_files()
     assert remote["steps"] == pytest.approx(local["steps"])
 
 
+def test_step_times_come_from_start_and_end_when_langfuse_sends_no_latency():
+    """5 Dec: Langfuse's v2 API moved ``latency`` to the ``metrics`` fields, and every step read 0 s."""
+    def observed(s):
+        end = datetime.fromisoformat(s["start"]) + timedelta(milliseconds=s["ms"] or 0)
+        return {**observation(s), "id": s["span_id"], "parentObservationId": s["parent_id"],
+                "endTime": end.isoformat().replace("+00:00", "Z")}
+
+    local = D.summarize(D.requests(cost_traces()), "all")["cost"]
+    remote = D.summarize(D.requests([D._from_observation(observed(s)) for s in cost_traces()]), "all")["cost"]
+    assert remote["steps"] == pytest.approx(local["steps"]) and sum(remote["steps"].values()) > 0
+    assert D._ms({"startTime": "2026-12-05T15:04:59.524Z"}) is None  # still running: no end time yet
+
+
 def test_percentiles_are_by_nearest_rank_as_the_eval_reports_give_them():
     assert D.rank(list(range(1, 51)), .9) == 45 and D.rank([3.0], .95) == 3.0 and D.rank([], .5) is None
 
