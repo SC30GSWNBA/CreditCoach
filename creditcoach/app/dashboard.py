@@ -68,7 +68,7 @@ from creditcoach import config
 
 log = logging.getLogger(__name__)
 
-PERIODS = [("Last 24 hours", 1), ("Last 7 days", 7), ("Last 30 days", 30)]
+PERIODS = [("Last 24 hours", 1), ("Last 7 days", 7), ("Last 30 days", 30), ("Last 90 days", 90)]
 TRAFFIC = [("Real use", "real"), ("Eval and test runs", "eval"), ("Both", "all")]
 UNTAGGED = "local, untagged (before 2026-10-29)"
 

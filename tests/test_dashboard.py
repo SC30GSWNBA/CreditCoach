@@ -457,7 +457,7 @@ def choices(page):
 
 def test_a_users_dashboard_offers_timeline_performance_and_models():
     """2026-11-10: users only see real use, so there's no Type of runs choice; Models filters every figure."""
-    assert choices(main.build()) == [("Timeline", ["Last 24 hours", "Last 7 days", "Last 30 days"]),
+    assert choices(main.build()) == [("Timeline", ["Last 24 hours", "Last 7 days", "Last 30 days", "Last 90 days"]),
                                      ("Performance", ["Quality", "Cost and speed"]), ("Models", None)]
 
 
@@ -465,7 +465,7 @@ def test_the_admin_dashboard_offers_user_timeline_type_of_runs_performance_and_m
     from creditcoach.app import admin_page
 
     assert choices(admin_page.dashboard()) == [
-        ("User", None), ("Timeline", ["Last 24 hours", "Last 7 days", "Last 30 days"]),
+        ("User", None), ("Timeline", ["Last 24 hours", "Last 7 days", "Last 30 days", "Last 90 days"]),
         ("Type of runs", ["Real use", "Eval and test runs", "Both"]), ("Performance", ["Quality", "Cost and speed"]),
         ("Models", None)]
 
