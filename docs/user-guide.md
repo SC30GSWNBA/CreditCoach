@@ -1,6 +1,6 @@
 # CreditCoach User Guide: Creating Your Account and Your Weekly Questions
 
-This guide is for anyone using CreditCoach for the first time. It walks you through creating an account, logging in, and how the limit of 4 questions a week works. The second half is a list of common questions.
+This guide is for anyone using CreditCoach for the first time. It walks you through creating an account, logging in, and how the limit of 5 questions a week works. The second half is a list of common questions.
 
 CreditCoach is a financial-literacy project. It explains credit scores in plain language. It is not financial advice, and it is not connected to your bank or to any credit bureau.
 
@@ -12,7 +12,7 @@ CreditCoach is a financial-literacy project. It explains credit scores in plain 
 4. [Save your User ID and password](#4-save-your-user-id-and-password)
 5. [Log in](#5-log-in)
 6. [Find your way around](#6-find-your-way-around)
-7. [Your 4 questions a week](#7-your-4-questions-a-week)
+7. [Your 5 questions a week](#7-your-5-questions-a-week)
 8. [Staying logged in, and logging out](#8-staying-logged-in-and-logging-out)
 9. [Your privacy](#9-your-privacy)
 10. [Frequently asked questions](#10-frequently-asked-questions)
@@ -28,7 +28,7 @@ CreditCoach is a financial-literacy project. It explains credit scores in plain 
 | **How you sign up** | Answer 10 short multiple-choice questions on the **Sign up** tab and tick one box. |
 | **What you get** | A User ID such as `creditcoach_user16`, a 16-character password, and a practice credit profile built from your answers. |
 | **The one thing to remember** | Your password is shown **once**. Copy it, or email it to yourself, before you close the pop-up. It cannot be recovered or reset. |
-| **How much you can ask** | 4 questions a week. Your week starts with your first question and resets 7 days later. |
+| **How much you can ask** | 5 questions a week. Your week starts with your first question and resets 7 days later. |
 | **What is always free to use** | The **My credit** tab (your score story and accounts) does not use up questions. |
 | **Help** | [creditcoachurcreditmentor@gmail.com](mailto:creditcoachurcreditmentor@gmail.com) |
 
@@ -228,32 +228,32 @@ The **Admin sign-in** link under the Log in form is for the person who runs Cred
 
 ---
 
-## 7. Your 4 questions a week
+## 7. Your 5 questions a week
 
-Every answer CreditCoach writes has a real cost, so each person who signs up can ask **4 questions per week** (5 until 21 Nov 2026). This keeps CreditCoach available to everyone testing it.
+Every answer CreditCoach writes has a real cost, so each person who signs up can ask **5 questions per week** (4 from 21 Nov to 5 Dec 2026). This keeps CreditCoach available to everyone testing it.
 
 ### How your week works
 
 - **Your week is your own.** It starts the moment you ask your first question, not on a fixed day like Monday.
 - **It lasts exactly 7 days** (168 hours) from that moment.
 - **When it ends, you get 4 new questions.** Your next week starts when you ask your next question after that.
-- **Unused questions do not carry over.** If you ask 3 this week, next week you still have 4, not 5.
+- **Unused questions do not carry over.** If you ask 3 this week, next week you still have 5, not 7.
 
-**Example.** You ask your first question on Tuesday at 3:10 PM. You now have 3 left, and your week resets the following Tuesday at 3:10 PM. If you use all 4 by Thursday, you wait until Tuesday 3:10 PM. If you then ask your next question on Wednesday at 9:00 AM, your new week runs until the Wednesday after that at 9:00 AM.
+**Example.** You ask your first question on Tuesday at 3:10 PM. You now have 4 left, and your week resets the following Tuesday at 3:10 PM. If you use all 5 by Thursday, you wait until Tuesday 3:10 PM. If you then ask your next question on Wednesday at 9:00 AM, your new week runs until the Wednesday after that at 9:00 AM.
 
 ### Where to see how many you have left
 
 Under every answer you will see a line like:
 
-> Questions left this week: **3 of 4** · resets Tue 20 Oct, 03:10 PM IST
+> Questions left this week: **4 of 5** · resets Tue 20 Oct, 03:10 PM IST
 
 The reset time is shown in CreditCoach's server time zone, with the zone's abbreviation after it.
 
 ### What happens when you reach the limit
 
-If you ask a fifth question, CreditCoach does not answer it. Instead you see:
+If you ask a sixth question, CreditCoach does not answer it. Instead you see:
 
-> You've used all 4 questions for this week. Your next 4 unlock on **Tue 20 Oct, 03:10 PM IST**. Until then the **My credit** tab still shows your score story and accounts.
+> You've used all 5 questions for this week. Your next 5 unlock on **Tue 20 Oct, 03:10 PM IST**. Until then the **My credit** tab still shows your score story and accounts.
 
 You stay logged in, and everything else keeps working: My credit, your memory panel and your past conversations.
 
@@ -263,7 +263,7 @@ You stay logged in, and everything else keeps working: My credit, your memory pa
 |---|---|
 | Any question CreditCoach answers | Sending an empty message |
 | A follow-up question in the same conversation | An answer that fails with "Sorry, I couldn't reach the answer service" |
-| Clicking one of the example questions | The "You've used all 4 questions" message itself |
+| Clicking one of the example questions | The "You've used all 5 questions" message itself |
 | A question CreditCoach declines to answer directly, such as a request to guarantee a score, to recommend a payday loan or to explain how CreditCoach is built. It still replies with an explanation, so it counts. | Anything on the My credit tab |
 | A question you have asked before, even if the answer is reused | Opening your memory and past conversations |
 | | An answer that says your data couldn't be loaded right now ("This one wasn't counted") |
@@ -271,7 +271,7 @@ You stay logged in, and everything else keeps working: My credit, your memory pa
 
 If CreditCoach cannot check your allowance for a technical reason, it tells you so, does not answer, and does not count the question. Try again a little later.
 
-### Getting the most from 4 questions
+### Getting the most from 5 questions
 
 - **Look at My credit first.** It is unlimited and often answers "what is my score?" or "how much do I owe?" without spending a question.
 - **Ask one complete question** instead of several short ones. "Why did my score drop in August, and what should I do first?" is one question.
