@@ -49,6 +49,11 @@ EVENT_TYPES = {"login", "user_message", "assistant_message", "error", "goal_set"
                "session_end"}
 SOURCES = {"chat_ui", "cli", "eval", "evidence"}
 _LOCK = threading.RLock()  # appends from Gradio's worker threads; now() takes it too
+# The load tests on Railway (2026-11-21 to 2026-12-05) asked through the chat app as the 25 sign-ups made for them
+# (first name "Loadtest", USR-036 to USR-060). Their answers before LOAD_TEST_UNTIL are left out of everyone's count
+# (``answered``) and are a test run on the Dashboard; the date keeps anyone given one of these ids later counted.
+LOAD_TEST_USERS = frozenset(f"USR-{n:03d}" for n in range(36, 61))
+LOAD_TEST_UNTIL = "2026-12-06"
 
 
 class MemoryRecordError(ValueError):
@@ -391,12 +396,14 @@ def answered(user_id: str | None = None) -> dict:
     ``since`` being the first answer's time (or None).
 
     Counted from ``assistant_message`` events in sessions whose login came from the chat UI, so eval, evidence and
-    command-line sessions never add to it. A failed answer is an ``error`` event, not an answer.
+    command-line sessions never add to it. A failed answer is an ``error`` event, not an answer. Everyone's count
+    leaves out the load tests' answers (``LOAD_TEST_USERS`` before ``LOAD_TEST_UNTIL``); one user's counts them all.
     """
     if user_id is not None:
         check_user(user_id)
+    leave_out = None if user_id else (LOAD_TEST_USERS, LOAD_TEST_UNTIL)
     if db := _db():
-        return db.answered(user_id)
+        return db.answered(user_id, leave_out)
     times, sessions = [], set()
     for u in [user_id] if user_id else users():
         for p in (user_dir(u) / "episodes").glob("*.jsonl"):
@@ -404,6 +411,8 @@ def answered(user_id: str | None = None) -> dict:
             if not e.events or e.events[0].type != "login" or e.events[0].meta.get("source") != "chat_ui":
                 continue
             for ev in e.events:
+                if leave_out and u in leave_out[0] and ev.ts < leave_out[1]:
+                    continue
                 if ev.type == "assistant_message":
                     times.append(ev.ts)
                     sessions.add(e.session)

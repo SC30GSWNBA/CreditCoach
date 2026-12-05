@@ -47,6 +47,17 @@ def test_only_answers_the_chat_app_gave_are_counted():
     assert store.answered("USR-003") == {"answers": 0, "sessions": 0, "since": None}
 
 
+def test_everyones_count_leaves_out_the_load_tests_but_their_own_count_keeps_them(monkeypatch):
+    """5 Dec: the welcome page showed 894 questions answered, 785 of them the Railway load tests (USR-036 to 060)."""
+    monkeypatch.setattr(store, "LOAD_TEST_UNTIL", "2999-01-01")
+    session("USR-001", answers=2)
+    session("USR-040", answers=3)
+    assert store.answered()["answers"] == 2 and store.answered()["sessions"] == 1
+    assert store.answered("USR-040")["answers"] == 3
+    monkeypatch.setattr(store, "LOAD_TEST_UNTIL", "2000-01-01")  # answers after the date count again
+    assert store.answered()["answers"] == 5
+
+
 def test_the_welcome_page_shows_both_counters_and_keeps_them_briefly(monkeypatch):
     session("USR-001", answers=2)
     monkeypatch.setattr(signup, "signed_up", lambda: 7)
