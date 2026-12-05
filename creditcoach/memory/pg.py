@@ -158,14 +158,18 @@ def users() -> list[str]:
     return [r[0] for r in rows]
 
 
-def answered(user_id: str | None = None) -> dict:
-    """Answers given in chat-app sessions (``store.answered``): for one user, or everyone."""
-    only = "AND a.user_id = %s" if user_id else ""
+def answered(user_id: str | None = None, leave_out: tuple[frozenset, str] | None = None) -> dict:
+    """Answers given in chat-app sessions (``store.answered``): for one user, or everyone. ``leave_out`` is
+    (user ids, date): those users' answers before that date aren't counted."""
+    only, params = ("AND a.user_id = %s", [user_id]) if user_id else ("", [])
+    if leave_out:
+        only += " AND NOT (a.user_id = ANY(%s) AND a.ts < %s)"
+        params += [sorted(leave_out[0]), leave_out[1]]
     with pool().connection() as conn:
         answers, sessions, since = conn.execute(
             f"SELECT count(*), count(DISTINCT a.session), {TS.format(col='min(a.ts)')} FROM memory_events a "
             "WHERE a.type = 'assistant_message' AND a.session IN (SELECT session FROM memory_events "
-            f"WHERE type = 'login' AND meta->>'source' = 'chat_ui') {only}", (user_id,) if user_id else ()).fetchone()
+            f"WHERE type = 'login' AND meta->>'source' = 'chat_ui') {only}", params).fetchone()
     return {"answers": answers, "sessions": sessions, "since": since}
 
 

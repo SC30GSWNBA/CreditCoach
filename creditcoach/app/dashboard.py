@@ -65,6 +65,7 @@ from html import escape
 from pathlib import Path
 
 from creditcoach import config
+from creditcoach.memory import store as memory_store
 
 log = logging.getLogger(__name__)
 
@@ -82,12 +83,11 @@ def run_of(tags: set, env: str) -> str | None:
     return next((t for t in sorted(tags) if t.startswith("script:")), UNTAGGED)
 
 
-# The load tests on Railway (2026-11-21 to 2026-12-05) asked through the chat app as the 25 sign-ups made for them
-# (first name "Loadtest", USR-036 to USR-060), so their traces carry the ``app`` tag. Their answers before
-# LOAD_TEST_UNTIL are a test run; the date keeps anyone given one of these ids later out of it.
+# The Railway load tests asked through the chat app as their own sign-ups (``memory.store.LOAD_TEST_USERS``), so
+# their traces carry the ``app`` tag. Their answers before LOAD_TEST_UNTIL are a test run; the date keeps anyone
+# given one of these ids later out of it.
 LOAD_TEST = "script:load_test"
-LOAD_TEST_USERS = frozenset(f"USR-{n:03d}" for n in range(36, 61))
-LOAD_TEST_UNTIL = "2026-12-06"
+LOAD_TEST_USERS, LOAD_TEST_UNTIL = memory_store.LOAD_TEST_USERS, memory_store.LOAD_TEST_UNTIL
 
 
 def answer_run(tags: set, env: str, user: str | None, start: str) -> str | None:
