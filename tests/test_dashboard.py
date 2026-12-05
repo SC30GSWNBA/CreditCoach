@@ -123,6 +123,16 @@ def test_only_the_chat_app_is_real_use_everything_else_is_a_listed_run():
     assert D.run_of(set(), "local") == D.UNTAGGED                               # old local traces
 
 
+def test_railway_load_tests_are_a_test_run_though_tagged_app():
+    """5 Dec: the load tests asked through the chat app as their own sign-ups (USR-036 to USR-060)."""
+    rs = D.requests([answer("l1", user="USR-036", start="2026-11-21T14:00:00+00:00"),
+                     answer("l2", user="USR-060", start="2026-12-05T13:40:00+00:00"),
+                     answer("l3", user="USR-060", start="2026-12-06T09:00:00+00:00"),   # after the last test
+                     answer("r1", user="USR-035", start="2026-12-05T13:40:00+00:00")])
+    assert {r["trace_id"]: r["run"] for r in rs} == {"l1": D.LOAD_TEST, "l2": D.LOAD_TEST, "l3": None, "r1": None}
+    assert D.summarize(rs, "eval")["runs"] == {D.LOAD_TEST: 2}
+
+
 def test_eval_and_test_runs_are_listed_by_run():
     rs = D.requests([answer("e1", tags=["eval", "eval:after-fixes"]), answer("e2", tags=["eval", "eval:after-fixes"]),
                      answer("s1", tags=["script", "script:task32_edge_cases"]), answer("o1", tags=None),

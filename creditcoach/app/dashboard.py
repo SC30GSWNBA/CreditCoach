@@ -32,7 +32,8 @@ Where the traces come from:
 Real use is what the chat app answered: traces tagged ``app`` (``observability.set_run``), and before that tag
 existed (2026-10-29), traces from the Railway build. Everything else is an eval or test run, listed by run: the eval
 harness (``eval:<label>``), the evidence and benchmark scripts (``script:<name>``) and older local traces without a
-tag. Until 2026-10-29 only ``eval``-tagged traces counted as test runs, so the scripts' answers were shown as real
+tag. The Railway load tests (2026-11-21 to 2026-12-05) went through the chat app as their own sign-ups, so they are
+picked out by user id and date instead (``script:load_test``, ``answer_run``). Until 2026-10-29 only ``eval``-tagged traces counted as test runs, so the scripts' answers were shown as real
 use. Under real use, a note says how many answers in the period are eval and test runs instead (2026-10-30), so a
 short count isn't read as lost data. The period and the traffic (real use, eval and test runs, or both) are picked
 above the dashboard. Only counts are shown: no question, answer or user id leaves this module.
@@ -79,6 +80,22 @@ def run_of(tags: set, env: str) -> str | None:
     if "app" in tags or (env == "railway" and "script" not in tags):
         return None
     return next((t for t in sorted(tags) if t.startswith("script:")), UNTAGGED)
+
+
+# The load tests on Railway (2026-11-21 to 2026-12-05) asked through the chat app as the 25 sign-ups made for them
+# (first name "Loadtest", USR-036 to USR-060), so their traces carry the ``app`` tag. Their answers before
+# LOAD_TEST_UNTIL are a test run; the date keeps anyone given one of these ids later out of it.
+LOAD_TEST = "script:load_test"
+LOAD_TEST_USERS = frozenset(f"USR-{n:03d}" for n in range(36, 61))
+LOAD_TEST_UNTIL = "2026-12-06"
+
+
+def answer_run(tags: set, env: str, user: str | None, start: str) -> str | None:
+    """``run_of``, with the Railway load tests' answers moved from real use to their own run."""
+    run = run_of(tags, env)
+    if run is None and user in LOAD_TEST_USERS and start < LOAD_TEST_UNTIL:
+        return LOAD_TEST
+    return run
 SPANS = ("creditcoach.answer", "memory.recall", "guardrail.input", "guardrail.output",  # plus every tool.<name>
          "llm.chat", "agent", "retrieval")  # for cost and speed: model calls, and the steps they sit under
 CACHE_SECONDS = 60
@@ -289,9 +306,10 @@ def requests(spans: list[dict]) -> list[dict]:
             attrs, text = a["attributes"], str(a["attributes"].get("langfuse.trace.output") or "")
             earlier = bool(goal and goal.get("target_score") and goal.get("session") != attrs.get("session.id"))
             target = str(goal["target_score"]) if earlier else None
+            run = answer_run(tags, a.get("env", ""), attrs.get("user.id"), a["start"])
             records.append({
                 "trace_id": trace_id, "day": a["start"][:10], "env": a.get("env", ""), "user": attrs.get("user.id"),
-                "run": run_of(tags, a.get("env", "")), "eval": run_of(tags, a.get("env", "")) is not None,
+                "run": run, "eval": run is not None,
                 "tools": tools, "rules": rules, "outcome": attrs.get("answer.guardrail") or "passed",
                 "goal": earlier, "recalled": bool(target and re.search(rf"\b{target}\b", text)),
                 "other_target": bool(target and any(m != target for m in _TARGET.findall(text))
